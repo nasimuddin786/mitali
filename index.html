@@ -1157,5 +1157,109 @@
     }
 })();
 </script>
+
+<script>
+(function () {
+    const audio = document.getElementById('bgMusic');
+    const container = document.getElementById('flower-shower');
+    if (!audio || !container) return;
+
+    const templates = [
+        (id) => `<svg viewBox="0 0 36 42" width="100%" height="100%"><defs><radialGradient id="rg_${id}" cx="38%" cy="28%" r="72%"><stop offset="0%" stop-color="#ff8fa3"/><stop offset="45%" stop-color="#d90429"/><stop offset="100%" stop-color="#590d22"/></radialGradient></defs><path d="M18 2C28 6 35 16 33 27C31 35 24 40 18 40C12 40 5 35 3 27C1 16 8 6 18 2Z" fill="url(#rg_${id})"/></svg>`,
+        (id) => `<svg viewBox="0 0 36 42" width="100%" height="100%"><defs><radialGradient id="bg_${id}" cx="35%" cy="25%" r="75%"><stop offset="0%" stop-color="#fff0f3"/><stop offset="50%" stop-color="#ff758f"/><stop offset="100%" stop-color="#a4133c"/></radialGradient></defs><path d="M18 2C29 7 34 17 32 28C30 35 23 40 18 40C13 40 6 35 4 28C2 17 7 7 18 2Z" fill="url(#bg_${id})"/></svg>`,
+        (id) => `<svg viewBox="0 0 44 44" width="100%" height="100%"><defs><radialGradient id="mg_${id}" cx="50%" cy="50%" r="55%"><stop offset="0%" stop-color="#b45309"/><stop offset="65%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#fde68a"/></radialGradient></defs><g fill="#ea580c"><ellipse cx="22" cy="6" rx="5" ry="7"/><ellipse cx="38" cy="22" rx="5" ry="7" transform="rotate(90 38 22)"/><ellipse cx="22" cy="38" rx="5" ry="7"/><ellipse cx="6" cy="22" rx="5" ry="7" transform="rotate(90 6 22)"/></g><g fill="#fbbf24"><ellipse cx="31" cy="13" rx="4.5" ry="6.5" transform="rotate(45 31 13)"/><ellipse cx="31" cy="31" rx="4.5" ry="6.5" transform="rotate(-45 31 31)"/><ellipse cx="13" cy="31" rx="4.5" ry="6.5" transform="rotate(45 13 31)"/><ellipse cx="13" cy="13" rx="4.5" ry="6.5" transform="rotate(-45 13 13)"/></g><circle cx="22" cy="22" r="8.5" fill="url(#mg_${id})"/></svg>`,
+        (id) => `<svg viewBox="0 0 40 40" width="100%" height="100%"><defs><radialGradient id="jg_${id}" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="80%" stop-color="#fef3c7"/><stop offset="100%" stop-color="#e5e7eb"/></radialGradient></defs><g fill="url(#jg_${id})" stroke="rgba(180,150,90,0.25)" stroke-width="0.6"><ellipse cx="20" cy="9" rx="5.5" ry="8"/><ellipse cx="30" cy="16" rx="5.5" ry="8" transform="rotate(72 30 16)"/><ellipse cx="26" cy="29" rx="5.5" ry="8" transform="rotate(144 26 29)"/><ellipse cx="14" cy="29" rx="5.5" ry="8" transform="rotate(216 14 29)"/><ellipse cx="10" cy="16" rx="5.5" ry="8" transform="rotate(288 10 16)"/></g><circle cx="20" cy="20" r="4" fill="#d97706"/></svg>`
+    ];
+
+    let showerTimer = null;
+    let burstDone = false;
+    let uid = 0;
+
+    function spawnPetal(delaySec = 0) {
+        const idx = Math.floor(Math.random() * templates.length);
+        const isHead = idx >= 2;
+        const size = isHead ? (22 + Math.random() * 8) : (18 + Math.random() * 10);
+        const duration = (4.5 + Math.random() * 3.5).toFixed(2);
+        const el = document.createElement('div');
+
+        el.className = 'flower-petal';
+        el.style.width = size + 'px';
+        el.style.height = (isHead ? size : size * 1.15) + 'px';
+        el.style.left = (Math.random() * 96).toFixed(2) + '%';
+        el.style.setProperty('--fall-duration', duration + 's');
+        el.style.setProperty('--fall-delay', delaySec.toFixed(2) + 's');
+        el.style.setProperty('--scale', (0.75 + Math.random() * 0.55).toFixed(2));
+        el.style.setProperty('--rot-start', (Math.random() * 360).toFixed(0) + 'deg');
+        el.style.setProperty('--sway-1', (Math.random() * 80 - 40).toFixed(0) + 'px');
+        el.style.setProperty('--sway-2', (Math.random() * 110 - 55).toFixed(0) + 'px');
+        el.style.setProperty('--sway-3', (Math.random() * 120 - 60).toFixed(0) + 'px');
+        el.style.setProperty('--rot-1', (Math.random() * 180 - 90).toFixed(0) + 'deg');
+        el.style.setProperty('--rot-2', (Math.random() * 360 - 180).toFixed(0) + 'deg');
+        el.style.setProperty('--rot-3', (Math.random() * 540 - 270).toFixed(0) + 'deg');
+        el.innerHTML = templates[idx](++uid);
+
+        container.appendChild(el);
+        setTimeout(() => el.remove(), (parseFloat(duration) + delaySec + 0.5) * 1000);
+    }
+
+    function startShower() {
+        if (!burstDone) {
+            burstDone = true;
+            for (let i = 0; i < 28; i++) spawnPetal(i * 0.06);
+        }
+        if (!showerTimer) {
+            showerTimer = setInterval(() => {
+                if (audio.paused || audio.muted) return;
+                const count = window.innerWidth < 520 ? 2 : 3;
+                for (let i = 0; i < count; i++) spawnPetal(i * 0.2);
+            }, 750);
+        }
+    }
+
+    function stopShower() {
+        if (showerTimer) {
+            clearInterval(showerTimer);
+            showerTimer = null;
+        }
+    }
+
+    // Start shower only when music is actually playing unmuted
+    audio.addEventListener('play', () => {
+        if (!audio.muted) startShower();
+    });
+    audio.addEventListener('playing', () => {
+        if (!audio.muted) startShower();
+    });
+    audio.addEventListener('pause', stopShower);
+    audio.addEventListener('ended', stopShower);
+
+    async function tryAutoplay() {
+        try {
+            audio.muted = false;
+            audio.volume = 1;
+            await audio.play();
+            startShower();
+        } catch (_) {
+            // WhatsApp WebView blocked unmuted autoplay; wait for first touch to start both together
+        }
+    }
+
+    async function onFirstTouch() {
+        try {
+            audio.muted = false;
+            audio.volume = 1;
+            await audio.play();
+            startShower();
+        } catch (_) {
+            // If audio still fails to decode/play, keep flowers from running silently if you strictly want music+flowers paired
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', tryAutoplay);
+    document.addEventListener('touchstart', onFirstTouch, { passive: true, once: true });
+    document.addEventListener('pointerdown', onFirstTouch, { passive: true, once: true });
+    document.addEventListener('click', onFirstTouch, { once: true });
+})();
+</script>
 </body>
 </html>
